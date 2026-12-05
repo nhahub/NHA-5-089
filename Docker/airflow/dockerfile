@@ -1,0 +1,15 @@
+FROM apache/airflow:3.4.0
+
+ARG AIRFLOW_VERSION=3.4.0
+ARG PYTHON_VERSION=3.12
+
+USER airflow
+
+RUN pip install --no-cache-dir \
+    --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt" \
+    azure-storage-blob \
+    pandas \
+    openpyxl \
+    scikit-learn \
+    python-dotenv \
+    apache-airflow-providers-fab

@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+/* الخط والاتجاه العربي RTL */
+html, body, [class*="css"], .stApp {
+    font-family: 'Cairo', sans-serif !important;
+    direction: rtl;
+    text-align: right;
+    background-color: #F2F7FD !important;
+    color: #0F172A;
+}
+
+/* إخفاء عناصر Streamlit الافتراضية */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
+[data-testid="stSidebar"] {display: none;}
+
+/* ضبط المسافات العلوية للصفحة */
+.block-container {
+    padding-top: 1.2rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1280px !important;
+}
+
+/* شريط التنقل العلوي */
+.navbar-wrapper {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(23, 26, 83, 0.04);
+}
+
+/* شارة الحالة */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #F0F7FF;
+    border: 1px solid #D0E3FF;
+    color: #171A53;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10B981;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* الكروت الأساسية */
+.ts-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+
+/* العناوين الرئيسية */
+.hero-badge {
+    display: inline-block;
+    background: #E0F2FE;
+    color: #0369A1;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.hero-title {
+    color: #171A53;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 6px 0;
+}
+
+.hero-subtitle {
+    color: #475569;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+/* تنسيق أزرار Streamlit */
+.stButton > button {
+    background-color: #171A53 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0.6rem 1.4rem !important;
+    font-weight: 700 !important;
+    font-family: 'Cairo', sans-serif !important;
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+    background-color: #0EA5E9 !important;
+    transform: translateY(-1px);
+}

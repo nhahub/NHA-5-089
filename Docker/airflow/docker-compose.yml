@@ -1,0 +1,159 @@
+name: telescope-airflow
+
+x-airflow-common: &airflow-common
+  build:
+    context: ../..
+    dockerfile: Docker/airflow/dockerfile
+
+  env_file:
+    - ../../.env
+
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:airflow@airflow-postgres/airflow
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@airflow-postgres/airflow
+    AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME:-telescopedata}
+    TELESCOPE_PROJECT_DIR: /opt/airflow/telescope_project
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
+    AIRFLOW__CELERY__WORKER_CONCURRENCY: "1"
+
+  volumes:
+    - ../../src/pipelines/airflow/dags:/opt/airflow/dags
+    - ../../:/opt/airflow/telescope_project
+    - ./logs:/opt/airflow/logs
+    - ./config:/opt/airflow/config
+
+  user: "${AIRFLOW_UID:-50000}:0"
+
+  depends_on:
+    airflow-postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+
+  airflow-postgres:
+    image: postgres:16
+
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "airflow" ]
+      interval: 10s
+      retries: 5
+
+    restart: always
+
+  redis:
+    image: redis:7.2-bookworm
+
+    expose:
+      - "6379"
+
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      retries: 5
+
+    restart: always
+
+  airflow-init:
+    <<: *airflow-common
+
+    entrypoint: /bin/bash
+
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username airflow \
+          --password airflow \
+          --firstname Admin \
+          --lastname Admin \
+          --role Admin \
+          --email admin@example.com || true
+
+    restart: "no"
+
+  airflow-api-server:
+    <<: *airflow-common
+
+    command: api-server
+
+    ports:
+      - "8080:8080"
+
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://localhost:8080/api/v2/version" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+    restart: always
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+
+    command: scheduler
+
+    restart: always
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-common
+
+    command: dag-processor
+
+    restart: always
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-worker:
+    <<: *airflow-common
+
+    command: celery worker
+
+    environment:
+      <<: *airflow-common-env
+      DUMB_INIT_SETSID: "0"
+
+    restart: always
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-triggerer:
+    <<: *airflow-common
+
+    command: triggerer
+
+    restart: always
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+volumes:
+  airflow_postgres_data:
